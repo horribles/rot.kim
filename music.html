@@ -152,5 +152,45 @@ h2{font-size:15px;font-weight:700;color:var(--soft);margin:34px 0 10px}
     .catch(() => {});
 })();
 </script>
+<script>
+(() => {
+  const URL_ = 'https://api.lanyard.rest/v1/users/488047218138546179', KEY = 'rk_identity';
+  const link = document.querySelector('link[rel="icon"]');
+  const apply = i => {
+    if (!i) return;
+    if (i.name) document.title = i.name;
+    if (i.icon && link) { link.removeAttribute('type'); link.href = i.icon; }
+  };
+  const rounded = (src, done) => {
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = c.height = 128;
+        const x = c.getContext('2d');
+        x.beginPath(); x.roundRect(0, 0, 128, 128, 30); x.clip();
+        x.drawImage(im, 0, 0, 128, 128);
+        done(c.toDataURL('image/png'));
+      } catch { done(src); }
+    };
+    im.onerror = () => done('');
+    im.src = src;
+  };
+  try { apply(JSON.parse(localStorage.getItem(KEY))); } catch {}
+  fetch(URL_).then(r => r.json()).then(({ data }) => {
+    const u = data.discord_user;
+    const id = { name: u.username, icon: '' };
+    try { id.icon = JSON.parse(localStorage.getItem(KEY)).icon || ''; } catch {}
+    apply(id);
+    if (!u.avatar) return;
+    rounded(`https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=128`, icon => {
+      if (!icon) return;
+      id.icon = icon; apply(id);
+      try { localStorage.setItem(KEY, JSON.stringify(id)); } catch {}
+    });
+  }).catch(() => {});
+})();
+</script>
 </body>
 </html>
